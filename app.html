@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contify's KPI System (HTML/CSS/JS Only)</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --panel:#ffffff;
+      --card:#ffffff;
+      --card2:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --brand:#2563eb;
+      --brand2:#38bdf8;
+      --ok:#16a34a;
+      --warn:#d97706;
+      --bad:#dc2626;
+      --border:rgba(37,99,235,.18);
+      --shadow:0 18px 50px rgba(2,6,23,.10);
+      --radius:18px;
+      --radius2:14px;
+      --ring:0 0 0 3px rgba(37,99,235,.20);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:#ffffff;
+      color:var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    button, input, select, textarea{font-family:inherit}
+    .hidden{display:none !important}
+    .app{
+      display:grid;
+      grid-template-columns: 300px 1fr;
+      min-height:100vh;
+    }
+    /* Sidebar */
+    .sidebar{
+      position:sticky; top:0;
+      height:100vh;
+      padding:18px;
+      border-right:1px solid rgba(37,99,235,.18);
+      background:
+        radial-gradient(600px 280px at 30% 0%, rgba(37,99,235,.10), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.92));
+      backdrop-filter: blur(8px);
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      padding:14px 14px;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:#ffffff;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(56,189,248,.95), rgba(56,189,248,.25) 60%, transparent 62%),
+        radial-gradient(circle at 70% 70%, rgba(37,99,235,.95), rgba(37,99,235,.25) 60%, transparent 62%),
+        linear-gradient(145deg, rgba(37,99,235,.35), rgba(56,189,248,.2));
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow: 0 16px 30px rgba(0,0,0,.28);
+    }
+    .brand h1{
+      font-size:14px; margin:0; letter-spacing:.2px;
+    }
+    .brand p{
+      margin:2px 0 0; font-size:12px; color:var(--muted);
+    }
+
+    .side-section{margin-top:14px}
+    .side-card{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:#ffffff;
+      padding:14px;
+    }
+    .who{
+      display:flex; gap:12px; align-items:center;
+    }
+    .avatar{
+      width:44px; height:44px; border-radius:16px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(135deg, rgba(37,99,235,.30), rgba(56,189,248,.18));
+      font-weight:800;
+    }
+    .who .meta{min-width:0}
+    .who .meta .name{font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .who .meta .role{font-size:12px; color:var(--muted)}
+    .pill-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .pill{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(37,99,235,.20);
+      color:rgba(15,23,42,.92);
+      background:rgba(37,99,235,.03);
+    }
+
+    .nav{
+      margin-top:14px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .nav button{
+      width:100%;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(37,99,235,.02);
+      color:var(--text);
+      cursor:pointer;
+      transition:transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .nav button:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.05)}
+    .nav button.active{border-color:rgba(56,189,248,.35); background:rgba(37,99,235,.12); box-shadow: var(--ring)}
+    .nav small{color:var(--muted); font-weight:600}
+    .nav .left{
+      display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    }
+    .nav .right{
+      display:flex; align-items:center; gap:10px;
+      color:rgba(15,23,42,.88);
+    }
+    .badge{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background:rgba(56,189,248,.14);
+      border:1px solid rgba(56,189,248,.22);
+      color:#dbeafe;
+    }
+
+    .side-actions{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .btn{
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(37,99,235,.20);
+      background:rgba(37,99,235,.03);
+      color:var(--text);
+      cursor:pointer;
+      transition:transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .btn:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.06)}
+    .btn.primary{
+      background:#2563eb;
+      border-color:#2563eb;
+      color:#ffffff;
+    }
+    .btn.primary:hover{background:#1d4ed8}
+    .btn.danger{background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.30)}
+    .btn.danger:hover{background:rgba(239,68,68,.18)}
+    .btn:focus{outline:none; box-shadow:var(--ring)}
+
+    /* Main */
+    .main{
+      padding:22px 22px 80px;
+    }
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .headline h2{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .headline p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+      max-width:880px;
+    }
+    .kpi-strip{
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content:flex-end;
+    }
+    .stat{
+      min-width:160px;
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      padding:12px 12px;
+      background:#ffffff;
+    }
+    .stat .label{font-size:11px; color:var(--muted)}
+    .stat .value{font-size:18px; font-weight:800; margin-top:4px}
+    .stat .hint{font-size:11px; margin-top:4px; color:rgba(229,231,235,.82)}
+    .value.ok{color:#bbf7d0}
+    .value.warn{color:#fde68a}
+    .value.bad{color:#fecaca}
+
+    /* Cards */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+      margin-top:16px;
+    }
+    .card{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:#ffffff;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:rgba(37,99,235,.03);
+    }
+    .card .hd .title{font-weight:800; font-size:13px}
+    .card .hd .sub{color:var(--muted); font-size:12px; margin-top:3px}
+    .card .bd{padding:16px}
+    .card .ft{
+      padding:14px 16px;
+      border-top:1px solid var(--border);
+      display:flex; gap:10px; flex-wrap:wrap;
+      justify-content:flex-end;
+      background:rgba(37,99,235,.02);
+    }
+
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+    .row3{display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px}
+    label{display:block; font-size:11px; color:var(--muted); margin-bottom:6px}
+    input[type="text"], input[type="password"], input[type="number"], select, textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(37,99,235,.20);
+      background:#ffffff;
+      color:var(--text);
+      outline:none;
+      transition: box-shadow .12s ease, border-color .12s ease;
+    }
+    textarea{min-height:92px; resize:vertical}
+    input:focus, select:focus, textarea:focus{box-shadow:var(--ring); border-color:rgba(56,189,248,.28)}
+    input[type="number"]{appearance:textfield}
+    .help{font-size:12px; color:var(--muted); line-height:1.45; margin-top:10px}
+    .note{
+      border-left:3px solid rgba(56,189,248,.5);
+      background:rgba(56,189,248,.08);
+      border-radius:14px;
+      padding:10px 12px;
+      color:rgba(15,23,42,.92);
+      font-size:12px;
+      line-height:1.55;
+      margin-top:10px;
+    }
+    .divider{height:1px; background:var(--border); margin:14px 0}
+
+    /* Tables */
+    table{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden}
+    th, td{padding:10px 10px; font-size:12px; text-align:left; border-bottom:1px solid rgba(255,255,255,.08)}
+    th{color:#334155; font-size:11px; text-transform:uppercase; letter-spacing:.08em}
+    tr:hover td{background:rgba(37,99,235,.04)}
+    .table-wrap{border:1px solid var(--border); border-radius:16px; overflow:hidden}
+
+    /* Org chart */
+    .org{
+      display:flex; justify-content:center;
+      padding:10px 0 0;
+      overflow:auto;
+    }
+    .org .tree{min-width:860px; padding:10px 16px 16px}
+    .node{
+      display:inline-flex; flex-direction:column; align-items:center;
+      gap:8px;
+      padding:12px;
+      border-radius:18px;
+      border:1px solid rgba(37,99,235,.20);
+      background:rgba(37,99,235,.03);
+      min-width:180px;
+    }
+    .node .nname{font-weight:900; font-size:13px}
+    .node .nmeta{font-size:11px; color:var(--muted)}
+    .node .ntag{
+      font-size:11px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(37,99,235,.20);
+      background:rgba(37,99,235,.02);
+    }
+    .level{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:14px}
+    .connector{
+      height:20px; display:flex; justify-content:center; align-items:center; color:rgba(15,23,42,.45);
+      font-size:11px;
+    }
+
+    /* Chart (canvas + bars) */
+    .mini{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    .bars{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .bar{
+      display:grid;
+      grid-template-columns: 120px 1fr 60px;
+      gap:10px;
+      align-items:center;
+    }
+    .bar .name{font-size:12px; color:#1e3a8a; font-weight:800}
+    .track{
+      height:10px;
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg, rgba(56,189,248,.9), rgba(37,99,235,.9));
+      transition:width .35s ease;
+    }
+    .bar .pct{font-size:12px; color:rgba(15,23,42,.86); text-align:right}
+    .ring{
+      display:flex; align-items:center; gap:14px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      background:rgba(37,99,235,.02);
+    }
+    .ring canvas{width:120px; height:120px}
+    .ring .rtxt{min-width:0}
+    .ring .rtxt .big{font-size:24px; font-weight:900}
+    .ring .rtxt .small{font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45}
+
+    /* Login */
+    .login-wrap{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .login{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    .login .left-pane{
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:22px;
+      background:
+        radial-gradient(700px 320px at 30% 0%, rgba(56,189,248,.18), transparent 55%),
+        radial-gradient(700px 320px at 90% 20%, rgba(37,99,235,.18), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .login .left-pane h2{margin:0; font-size:20px}
+    .login .left-pane p{margin:10px 0 0; color:var(--muted); font-size:12px; line-height:1.6}
+    .features{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .feat{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(37,99,235,.02);
+      border-radius:16px;
+      padding:12px;
+      min-height:92px;
+    }
+    .feat .t{font-weight:800; font-size:12px}
+    .feat .d{font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5}
+    .login .right-pane{
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:22px;
+      background:#ffffff;
+      box-shadow: var(--shadow);
+    }
+    .login .right-pane h3{margin:0; font-size:15px}
+    .msg{font-size:12px; margin-top:10px}
+    .msg.ok{color:#bbf7d0}
+    .msg.bad{color:#fecaca}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:relative; height:auto}
+      .grid{grid-template-columns:1fr}
+      .login{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<section id="loginScreen" class="login-wrap">
+  <div class="login">
+    <div class="left-pane">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="logo" aria-hidden="true">
+          <img src="https://www.contify.com/wp-content/uploads/2026/02/contify-logo.svg" alt="">
+        </div>
+        <div>
+          <h2>Contify's KPI System</h2>
+          <p style="margin:4px 0 0;">Role-based KPI submissions, approvals, and dashboards.</p>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feat">
+          <div class="t">Org chart + roles</div>
+          <div class="d">CEO → Managers → Employees. Permissions change automatically based on role.</div>
+        </div>
+        <div class="feat">
+          <div class="t">Department KPI templates</div>
+          <div class="d">Marketing + Sales templates included. Add more in the Admin panel.</div>
+        </div>
+        <div class="feat">
+          <div class="t">Approval workflow</div>
+          <div class="d">Employees submit. Managers review & approve. CEO sees company summary.</div>
+        </div>
+        <div class="feat">
+          <div class="t">Local storage data</div>
+          <div class="d">All data saved in your browser. Export/Import JSON anytime.</div>
+        </div>
+      </div>
+
+      <div class="note">
+        Tip: This is a single-file app (HTML + CSS + JS). No external libraries.
+      </div>
+    </div>
+
+    <div class="right-pane">
+      <h3>Sign in</h3>
+
+      <div class="row" style="margin-top:12px;">
+        <div>
+          <label for="loginUser">User</label>
+          <select id="loginUser"></select>
+        </div>
+        <div>
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password"/>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn primary" id="loginBtn">Login</button>
+        <button class="btn" id="resetBtn" title="Clear saved ratings (local storage)">Reset Demo Data</button>
+      </div>
+
+      <div class="help">
+        Demo passwords:
+        <span class="pill">CEO: admin</span>
+        <span class="pill">Managers/Employees: 123</span>
+      </div>
+
+      <div id="loginMsg" class="msg bad" aria-live="polite"></div>
+
+      <div class="divider"></div>
+
+      <div class="help">
+        What you can do after login:
+        <ul style="margin:8px 0 0; padding-left:18px; color:rgba(15,23,42,.80); line-height:1.6;">
+          <li><b>Employee</b>: submit KPI scores + notes, track submission status.</li>
+          <li><b>Manager</b>: approve/reject team submissions, view department performance.</li>
+          <li><b>CEO</b>: view all departments, drill down by team and export reports.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APP SHELL -->
+<section id="appShell" class="app hidden">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">
+        <img src="https://www.contify.com/wp-content/uploads/2026/02/contify-logo.svg" alt="">
+      </div>
+      <div style="min-width:0;">
+        <h1>Contify's KPI System</h1>
+        <p id="subBrand">Performance reviews • KPI dashboards</p>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-card">
+        <div class="who">
+          <div class="avatar" id="avatar">U</div>
+          <div class="meta">
+            <div class="name" id="whoName">—</div>
+            <div class="role" id="whoRole">—</div>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill" id="whoDept">Dept: —</span>
+          <span class="pill" id="whoCode">Code: —</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button data-view="overview" class="active">
+        <div class="left"><div style="font-weight:900;">Overview</div><small>Summary + quick actions</small></div>
+        <div class="right"><span class="badge" id="navBadge">Live</span> ➜</div>
+      </button>
+
+      <button data-view="org">
+        <div class="left"><div style="font-weight:900;">Org structure</div><small>CEO → Managers → Employees</small></div>
+        <div class="right">➜</div>
+      </button>
+
+      <button data-view="attendance" id="navAttendance">
+        <div class="left"><div style="font-weight:900;">Attendance</div><small>Punch in/out + logs</small></div>
+        <div class="right">➜</div>
+      </button>
+
+
+      <button data-view="submit" id="navSubmit">
+        <div class="left"><div style="font-weight:900;">Submit KPIs</div><small>Employee input</small></div>
+        <div class="right">➜</div>
+      </button>
+
+      <button data-view="approvals" id="navApprovals">
+        <div class="left"><div style="font-weight:900;">Approvals</div><small>Manager/CEO review</small></div>
+        <div class="right"><span class="badge" id="pendingBadge">0</span> ➜</div>
+      </button>
+
+      <button data-view="reports" id="navReports">
+        <div class="left"><div style="font-weight:900;">Reports</div><small>Filters + export</small></div>
+        <div class="right">➜</div>
+      </button>
+
+      <button data-view="admin" id="navAdmin">
+        <div class="left"><div style="font-weight:900;">Admin</div><small>Templates + import/export</small></div>
+        <div class="right">➜</div>
+      </button>
+    </nav>
+
+    <div class="side-actions">
+      <button class="btn" id="exportBtn">Export JSON</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="help" style="margin-top:12px;">
+      Data is saved in <b>localStorage</b> on this browser.
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="headline">
+        <h2 id="pageTitle">Overview</h2>
+        <p id="pageDesc">A role-based KPI system. Employees submit KPIs, managers approve, CEO reviews company performance.</p>
+      </div>
+      <div class="kpi-strip">
+        <div class="stat">
+          <div class="label">Overall performance</div>
+          <div class="value" id="statOverall">0%</div>
+          <div class="hint" id="statOverallHint">Based on approved submissions</div>
+        </div>
+        <div class="stat">
+          <div class="label">Approved submissions</div>
+          <div class="value" id="statApproved">0</div>
+          <div class="hint">Across visible scope</div>
+        </div>
+        <div class="stat">
+          <div class="label">Pending approvals</div>
+          <div class="value" id="statPending">0</div>
+          <div class="hint">Needs review</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Performance snapshot</div>
+              <div class="sub">Department averages from approved KPI submissions.</div>
+            </div>
+            <button class="btn" id="refreshBtn">Refresh</button>
+          </div>
+          <div class="bd">
+            <div class="mini">
+              <div class="bars" id="deptBars"></div>
+
+              <div class="ring">
+                <canvas id="overallRing" width="140" height="140" aria-label="Overall performance ring"></canvas>
+                <div class="rtxt">
+                  <div class="big" id="ringText">0%</div>
+                  <div class="small" id="ringSub">
+                    Approved submissions only. Use Reports to drill down by department and employee.
+                  </div>
+                </div>
+              </div>
+
+              <div class="note">
+                How scores are calculated: each template KPI has a <b>weightage</b>. We convert 1–5 ratings into percentages and compute a weighted score per submission.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Your quick actions</div>
+              <div class="sub" id="quickSub">Actions depend on your role.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div id="quickActions"></div>
+            <div class="divider"></div>
+            <div class="help">
+              <b>Status legend</b><br/>
+              <span class="pill" style="border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.12)">Approved</span>
+              <span class="pill" style="border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.12)">Pending</span>
+              <span class="pill" style="border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10)">Rejected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORG -->
+    <section id="view-org" class="view hidden">
+      <div class="card">
+        <div class="hd">
+          <div>
+            <div class="title">Company org structure</div>
+            <div class="sub">Based on the built-in demo org you shared: CEO → Managers → Employees.</div>
+          </div>
+          <button class="btn" id="toggleOrgDetails">Toggle details</button>
+        </div>
+        <div class="bd">
+          <div class="org">
+            <div class="tree" id="orgTree"></div>
+          </div>
+          <div class="help">
+            You can change roles, departments, or users inside <b>Admin → Users</b>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ATTENDANCE -->
+    <section id="view-attendance" class="view hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Attendance</div>
+              <div class="sub" id="attSub">Punch in/out and view your daily attendance.</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="pill" id="attTodayPill">Today: —</span>
+              <button class="btn" id="attRefreshBtn">Refresh</button>
+            </div>
+          </div>
+          <div class="bd" id="attLeft"></div>
+          <div class="ft" id="attActions"></div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Attendance logs</div>
+              <div class="sub" id="attLogSub">Recent records (based on your role scope).</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button class="btn" id="attExportCsvBtn">Export CSV</button>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="row3" id="attFilters" style="margin-bottom:12px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Dept</th>
+                    <th>Punch In</th>
+                    <th>Punch Out</th>
+                    <th>Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="attBody"></tbody>
+              </table>
+            </div>
+            <div class="help" id="attHelp">Tip: data is stored in localStorage on this browser.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBMIT -->
+
+    <section id="view-submit" class="view hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Submit KPIs</div>
+              <div class="sub">Fill ratings (1–5) for each KPI in your department template.</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="pill" id="tplNamePill">Template: —</span>
+              <button class="btn" id="prefillBtn" title="Autofill sample ratings">Prefill</button>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <div>
+                <label>Period</label>
+                <select id="period">
+                  <option value="Q1 2026">Q1 2026</option>
+                  <option value="Q2 2026">Q2 2026</option>
+                  <option value="Q3 2026">Q3 2026</option>
+                  <option value="Q4 2026">Q4 2026</option>
+                </select>
+              </div>
+              <div>
+                <label>Manager</label>
+                <select id="employeeManager"></select>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div id="kpiForm"></div>
+
+            <div class="divider"></div>
+            <label>Comments (optional)</label>
+            <textarea id="employeeNotes" placeholder="Add short context, results, blockers, learnings…"></textarea>
+
+            <div id="submitStatus" class="msg" style="margin-top:10px;"></div>
+          </div>
+          <div class="ft">
+            <button class="btn" id="saveDraftBtn">Save draft</button>
+            <button class="btn primary" id="submitBtn">Submit for approval</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Your submissions</div>
+              <div class="sub">View your past drafts and submitted entries.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Updated</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="mySubsBody"></tbody>
+              </table>
+            </div>
+            <div class="help">Tip: only <b>submitted</b> entries can be approved. Drafts stay private.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPROVALS -->
+    <section id="view-approvals" class="view hidden">
+      <div class="card">
+        <div class="hd">
+          <div>
+            <div class="title">Approvals</div>
+            <div class="sub" id="approvalsSub">Review pending submissions in your scope.</div>
+          </div>
+          <div class="row" style="max-width:520px;">
+            <div>
+              <label>Filter by department</label>
+              <select id="apprDeptFilter"></select>
+            </div>
+            <div>
+              <label>Filter by status</label>
+              <select id="apprStatusFilter">
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="All">All</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Dept</th>
+                  <th>Period</th>
+                  <th>Status</th>
+                  <th>Score</th>
+                  <th>Submitted</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="approvalsBody"></tbody>
+            </table>
+          </div>
+          <div class="help">
+            <b>Managers</b> can approve/reject their department submissions. <b>CEO</b> can approve/reject across all departments.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="hd">
+          <div>
+            <div class="title">Submission details</div>
+            <div class="sub">Click “View” on any row to see full KPI breakdown.</div>
+          </div>
+        </div>
+        <div class="bd" id="approvalDetails">
+          <div class="help">No submission selected.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="view-reports" class="view hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Reports</div>
+              <div class="sub">Filter approved submissions and export to CSV.</div>
+            </div>
+            <button class="btn" id="exportCsvBtn">Export CSV</button>
+          </div>
+          <div class="bd">
+            <div class="row3">
+              <div>
+                <label>Department</label>
+                <select id="repDept"></select>
+              </div>
+              <div>
+                <label>Period</label>
+                <select id="repPeriod">
+                  <option value="All">All</option>
+                  <option value="Q1 2026">Q1 2026</option>
+                  <option value="Q2 2026">Q2 2026</option>
+                  <option value="Q3 2026">Q3 2026</option>
+                  <option value="Q4 2026">Q4 2026</option>
+                </select>
+              </div>
+              <div>
+                <label>Employee search</label>
+                <input id="repSearch" type="text" placeholder="Type a name…"/>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Dept</th>
+                    <th>Period</th>
+                    <th>Score</th>
+                    <th>Approved by</th>
+                    <th>Approved on</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Insights</div>
+              <div class="sub">Quick view of top performers and improvement areas.</div>
+            </div>
+          </div>
+          <div class="bd" id="insightsBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">KPI templates</div>
+              <div class="sub">Edit department KPIs and weightage totals (must be 100%).</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <div>
+                <label>Department</label>
+                <select id="tplDept"></select>
+              </div>
+              <div>
+                <label>Template actions</label>
+                <div class="row" style="grid-template-columns:1fr 1fr; gap:10px;">
+                  <button class="btn" id="addKpiBtn">Add KPI</button>
+                  <button class="btn" id="resetTplBtn">Reset dept template</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>KPI name</th>
+                    <th>Weight %</th>
+                    <th>Target/Notes</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tplBody"></tbody>
+              </table>
+            </div>
+
+            <div class="help" id="tplTotalHelp"></div>
+          </div>
+          <div class="ft">
+            <button class="btn" id="saveTplBtn">Save template</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="title">Users + data</div>
+              <div class="sub">Manage users and import/export data.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <div>
+                <label>Import JSON</label>
+                <input id="importFile" type="file" accept="application/json"/>
+              </div>
+              <div>
+                <label>Quick tools</label>
+                <div class="row" style="grid-template-columns:1fr 1fr; gap:10px;">
+                  <button class="btn" id="importBtn">Import</button>
+                  <button class="btn" id="downloadDemoBtn">Download demo JSON</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Dept</th>
+                    <th>Code</th>
+                    <th>Password</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+
+            <div class="help">
+              This is a lightweight demo UI. For a real system, you would store users + ratings in a database and hash passwords.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</section>
+
+<script>
+/* =========================================================
+   Corporate KPI System — Single-file (HTML/CSS/JS only)
+   - Role-based views: Employee / Manager / CEO
+   - Department KPI templates with weightage
+   - Submissions: Draft → Submitted → Approved/Rejected
+   - Manager approval workflow
+   - Reporting + CSV export
+   - LocalStorage persistence + JSON export/import
+========================================================= */
+
+/* ---------- Demo data (users + org) ---------- */
+const DEMO_USERS = {
+  "CEO": { password:"admin", role:"CEO", dept:"All", code:"EMP001", designation:"CEO", manager:null },
+
+  "SalesManager": { password:"123", role:"Manager", dept:"Sales", code:"EMP002", designation:"Manager - Sales", manager:"CEO" },
+  "HRManager": { password:"123", role:"Manager", dept:"HR", code:"EMP003", designation:"Manager - HR", manager:"CEO" },
+  "ITManager": { password:"123", role:"Manager", dept:"IT", code:"EMP004", designation:"Manager - IT", manager:"CEO" },
+  "FinanceManager": { password:"123", role:"Manager", dept:"Finance", code:"EMP005", designation:"Manager - Finance", manager:"CEO" },
+  "MarketingManager": { password:"123", role:"Manager", dept:"Marketing", code:"EMP006", designation:"Manager - Marketing", manager:"CEO" },
+
+  // Sales
+  "Rahul": { password:"123", role:"Employee", dept:"Sales", code:"EMP007", designation:"Sales Executive", manager:"SalesManager" },
+  "Aman": { password:"123", role:"Employee", dept:"Sales", code:"EMP008", designation:"Sales Executive", manager:"SalesManager" },
+  "Priya": { password:"123", role:"Employee", dept:"Sales", code:"EMP009", designation:"Sales Executive", manager:"SalesManager" },
+
+  // HR
+  "Neha": { password:"123", role:"Employee", dept:"HR", code:"EMP010", designation:"HR Executive", manager:"HRManager" },
+  "Rohit": { password:"123", role:"Employee", dept:"HR", code:"EMP011", designation:"HR Executive", manager:"HRManager" },
+  "Simran": { password:"123", role:"Employee", dept:"HR", code:"EMP012", designation:"HR Executive", manager:"HRManager" },
+
+  // IT
+  "Arjun": { password:"123", role:"Employee", dept:"IT", code:"EMP013", designation:"IT Engineer", manager:"ITManager" },
+  "Karan": { password:"123", role:"Employee", dept:"IT", code:"EMP014", designation:"IT Engineer", manager:"ITManager" },
+  "Vikas": { password:"123", role:"Employee", dept:"IT", code:"EMP015", designation:"IT Engineer", manager:"ITManager" },
+
+  // Finance
+  "Pooja": { password:"123", role:"Employee", dept:"Finance", code:"EMP016", designation:"Finance Executive", manager:"FinanceManager" },
+  "Anita": { password:"123", role:"Employee", dept:"Finance", code:"EMP017", designation:"Finance Executive", manager:"FinanceManager" },
+  "Manish": { password:"123", role:"Employee", dept:"Finance", code:"EMP018", designation:"Finance Executive", manager:"FinanceManager" },
+
+  // Marketing
+  "Deepak": { password:"123", role:"Employee", dept:"Marketing", code:"EMP019", designation:"Marketing Executive", manager:"MarketingManager" },
+  "Sneha": { password:"123", role:"Employee", dept:"Marketing", code:"EMP020", designation:"Marketing Executive", manager:"MarketingManager" },
+  "Ajay": { password:"123", role:"Employee", dept:"Marketing", code:"EMP021", designation:"Marketing Executive", manager:"MarketingManager" }
+};
+
+const DEFAULT_TEMPLATES = {
+  Marketing: [
+    { id: uid(), name:"Pipeline Contribution (Revenue Influence)", weight:20, note:"Influenced pipeline or revenue through campaigns, ABM, inbound, events, partnerships." },
+    { id: uid(), name:"Campaign Performance & ROI", weight:15, note:"ROI, CPA, CPL, CAC contribution, attribution quality, experimentation." },
+    { id: uid(), name:"Brand Awareness & Reach Growth", weight:15, note:"Share of voice, impressions, brand search growth, PR, community." },
+    { id: uid(), name:"Content & Asset Performance Quality", weight:15, note:"Content velocity + quality, conversion, sales enablement assets, distribution." },
+    { id: uid(), name:"Marketing Qualified Leads (Quality Focused)", weight:10, note:"MQL quality and downstream conversion to SQL/opportunity." },
+    { id: uid(), name:"Cross-Team Alignment (Sales & Solutions Feedback Score)", weight:15, note:"Feedback quality from Sales/Solutions; handoffs; enablement support." },
+    { id: uid(), name:"Execution Discipline (Task Completion & Timeliness)", weight:10, note:"On-time delivery, sprint execution, stakeholder comms." }
+  ],
+  Sales: [
+    { id: uid(), name:"Revenue Achievement (Target vs Actual)", weight:30, note:"Quota attainment, bookings, ARR/NRR impact." },
+    { id: uid(), name:"Conversion Rate (SQL to Closed Won)", weight:15, note:"Win rate, stage conversion efficiency." },
+    { id: uid(), name:"Average Deal Value Growth", weight:10, note:"Upsell/cross-sell, pricing discipline, value selling." },
+    { id: uid(), name:"Sales Cycle Efficiency", weight:10, note:"Cycle length, deal momentum, next steps rigor." },
+    { id: uid(), name:"Pipeline Management & Forecast Accuracy", weight:10, note:"Coverage, hygiene, forecast confidence and accuracy." },
+    { id: uid(), name:"Client Relationship & Retention Score", weight:15, note:"Account health, renewals support, stakeholder management." },
+    { id: uid(), name:"CRM Discipline & Activity", weight:10, note:"Logging, notes quality, follow-ups, activity hygiene." }
+  ],
+  HR: [
+    { id: uid(), name:"Hiring & Time-to-Fill", weight:25, note:"Hiring goals, time-to-fill, candidate quality, process efficiency." },
+    { id: uid(), name:"Employee Engagement & Retention", weight:20, note:"Engagement programs, retention outcomes, eNPS support." },
+    { id: uid(), name:"Policy Compliance & Documentation", weight:15, note:"Policy adherence, documentation hygiene, audit readiness." },
+    { id: uid(), name:"Performance Management Support", weight:15, note:"Review cycles, manager enablement, calibration." },
+    { id: uid(), name:"Training & Development", weight:10, note:"L&D programs, participation, outcomes." },
+    { id: uid(), name:"HR Ops Execution Discipline", weight:15, note:"Ticket turnaround, responsiveness, process SLAs." }
+  ],
+  IT: [
+    { id: uid(), name:"System Reliability & Uptime", weight:25, note:"Incidents, uptime, stability improvements." },
+    { id: uid(), name:"Security & Compliance", weight:20, note:"Patch cadence, access controls, audits, security posture." },
+    { id: uid(), name:"Support Ticket SLA", weight:20, note:"Resolution time, satisfaction, backlog control." },
+    { id: uid(), name:"Automation & Efficiency", weight:15, note:"Automation wins, tooling improvements, cost/time savings." },
+    { id: uid(), name:"Documentation & Knowledge Sharing", weight:10, note:"Runbooks, KB articles, onboarding docs." },
+    { id: uid(), name:"Stakeholder Communication", weight:10, note:"Updates, clarity, expectation management." }
+  ],
+  Finance: [
+    { id: uid(), name:"Financial Reporting Accuracy", weight:25, note:"Closing, accuracy, error rates, timeliness." },
+    { id: uid(), name:"Budgeting & Forecasting", weight:20, note:"Forecast quality, variance analysis, planning cycles." },
+    { id: uid(), name:"Cash Flow & Collections Support", weight:15, note:"Working capital, collections coordination, cash visibility." },
+    { id: uid(), name:"Cost Control & Optimization", weight:15, note:"Spend governance, vendor negotiation, savings." },
+    { id: uid(), name:"Compliance & Audit Readiness", weight:15, note:"Controls, documentation, audit outcomes." },
+    { id: uid(), name:"Cross-Functional Collaboration", weight:10, note:"Support to other teams, clarity, responsiveness." }
+  ]
+};
+
+/* ---------- Storage keys ---------- */
+const LS_KEYS = {
+  users: "kpi_users_v2",
+  templates: "kpi_templates_v2",
+  submissions: "kpi_submissions_v2",
+  session: "kpi_session_v2"
+,
+  attendance: "kpi_attendance_v1"
+};
+
+/* ---------- State ---------- */
+let state = {
+  users: {},
+  templates: {},
+  submissions: [],
+  attendance: [],
+  currentUser: null,
+  orgDetails: true,
+  selectedApprovalId: null
+};
+
+/* ---------- DOM helpers ---------- */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+/* ---------- Utilities ---------- */
+function uid(){ return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16); }
+function nowISO(){ return new Date().toISOString(); }
+function fmtDate(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  const pad = (n)=> String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+function safeText(s){ return String(s ?? "").replace(/[<>]/g, ""); }
+
+function saveAll(){
+  localStorage.setItem(LS_KEYS.users, JSON.stringify(state.users));
+  localStorage.setItem(LS_KEYS.templates, JSON.stringify(state.templates));
+  localStorage.setItem(LS_KEYS.submissions, JSON.stringify(state.submissions));
+  localStorage.setItem(LS_KEYS.attendance, JSON.stringify(state.attendance));
+}
+function loadAll(){
+  const users = localStorage.getItem(LS_KEYS.users);
+  const templates = localStorage.getItem(LS_KEYS.templates);
+  const subs = localStorage.getItem(LS_KEYS.submissions);
+  const att = localStorage.getItem(LS_KEYS.attendance);
+
+  state.users = users ? JSON.parse(users) : structuredClone(DEMO_USERS);
+  state.templates = templates ? JSON.parse(templates) : structuredClone(DEFAULT_TEMPLATES);
+  state.submissions = subs ? JSON.parse(subs) : [];
+  state.attendance = att ? JSON.parse(att) : [];
+}
+
+function setSession(userName){
+  localStorage.setItem(LS_KEYS.session, JSON.stringify({ userName, at: nowISO() }));
+}
+function clearSession(){
+  localStorage.removeItem(LS_KEYS.session);
+}
+function getSession(){
+  const s = localStorage.getItem(LS_KEYS.session);
+  return s ? JSON.parse(s) : null;
+}
+
+/* ---------- Roles / permissions ---------- */
+function isCEO(){ return state.currentUser?.role === "CEO"; }
+function isManager(){ return state.currentUser?.role === "Manager"; }
+function isEmployee(){ return state.currentUser?.role === "Employee"; }
+
+function visibleDepartments(){
+  if(isCEO()) return Object.keys(state.templates);
+  if(isManager()) return [state.currentUser.dept];
+  if(isEmployee()) return [state.currentUser.dept];
+  return [];
+}
+
+function visibleSubmissions(){
+  const deptScope = visibleDepartments();
+  if(isCEO()) return state.submissions;
+  if(isManager()) return state.submissions.filter(s => s.dept === state.currentUser.dept);
+  if(isEmployee()) return state.submissions.filter(s => s.employee === currentName());
+  return [];
+}
+
+function currentName(){
+  // reverse lookup (users dict key is the name)
+  // In this demo, state.currentUser is the record, and we also store state.currentUser._name
+  return state.currentUser?._name || "—";
+}
+
+/* ---------- KPI scoring ---------- */
+function ratingToPct(r){ return (clamp(Number(r||0),1,5) / 5) * 100; }
+
+function submissionScore(sub){
+  const tpl = state.templates[sub.dept] || [];
+  const map = new Map((sub.items||[]).map(i => [i.kpiId, i]));
+  let total = 0;
+  let weightSum = 0;
+  for(const kpi of tpl){
+    const item = map.get(kpi.id);
+    const r = item ? Number(item.rating) : 0;
+    const pct = item ? ratingToPct(r) : 0;
+    total += (pct * Number(kpi.weight||0)) / 100;
+    weightSum += Number(kpi.weight||0);
+  }
+  // normalize in case weights not 100
+  if(weightSum <= 0) return 0;
+  return (total * (100 / weightSum));
+}
+
+function scoreLabel(score){
+  if(score >= 80) return { text:"Strong", cls:"ok" };
+  if(score >= 60) return { text:"On track", cls:"warn" };
+  return { text:"Needs attention", cls:"bad" };
+}
+
+/* ---------- App init ---------- */
+function init(){
+  loadAll();
+  hydrateUserNamesIntoRecords();
+
+  fillLoginUsers();
+  wireEvents();
+
+  const session = getSession();
+  if(session && state.users[session.userName]){
+    doLogin(session.userName, state.users[session.userName].password, true);
+  }else{
+    $("#loginScreen").classList.remove("hidden");
+    $("#appShell").classList.add("hidden");
+  }
+}
+
+function hydrateUserNamesIntoRecords(){
+  for(const [name, u] of Object.entries(state.users)){
+    u._name = name;
+  }
+}
+
+/* ---------- Login ---------- */
+function fillLoginUsers(){
+  const sel = $("#loginUser");
+  sel.innerHTML = "";
+  for(const name of Object.keys(state.users)){
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  }
+}
+
+function doLogin(name, pass, silent=false){
+  const u = state.users[name];
+  if(!u || u.password !== pass){
+    if(!silent){
+      $("#loginMsg").textContent = "Invalid login. Please check user/password.";
+      $("#loginMsg").className = "msg bad";
+    }
+    return;
+  }
+
+  state.currentUser = { ...u, _name: name };
+
+  setSession(name);
+  $("#loginMsg").textContent = "";
+  $("#loginScreen").classList.add("hidden");
+  $("#appShell").classList.remove("hidden");
+
+  renderShell();
+  goView("overview");
+}
+
+/* ---------- Navigation ---------- */
+function goView(view){
+  $$(".view").forEach(v => v.classList.add("hidden"));
+  const el = $("#view-" + view);
+  if(el) el.classList.remove("hidden");
+
+  // nav active
+  $$("#nav button").forEach(b => b.classList.remove("active"));
+  const btn = $(`#nav button[data-view="${view}"]`);
+  if(btn) btn.classList.add("active");
+
+  // set page titles
+  const page = {
+    overview: ["Overview", "A role-based KPI system. Employees submit KPIs, managers approve, CEO reviews company performance."],
+    org: ["Org structure", "View the company hierarchy (CEO → Managers → Employees)."],
+    submit: ["Submit KPIs", "Employees submit KPI ratings per department template. Drafts are allowed."],
+    approvals: ["Approvals", "Review, approve, or reject KPI submissions in your scope."],
+    attendance: ["Attendance", "Punch in/out and track attendance logs."],
+    reports: ["Reports", "Filter approved submissions and export them to CSV."],
+    admin: ["Admin", "Edit KPI templates, manage users, import/export data."]
+  }[view] || ["", ""];
+
+  $("#pageTitle").textContent = page[0];
+  $("#pageDesc").textContent = page[1];
+
+  // view-specific renders
+  if(view === "overview") renderOverview();
+  if(view === "org") renderOrg();
+  if(view === "attendance") renderAttendance();
+  if(view === "submit") renderSubmit();
+  if(view === "approvals") renderApprovals();
+  if(view === "reports") renderReports();
+  if(view === "admin") renderAdmin();
+}
+
+/* ---------- UI wiring ---------- */
+function wireEvents(){
+  $("#loginBtn").addEventListener("click", () => {
+    doLogin($("#loginUser").value, $("#loginPass").value);
+  });
+  $("#loginPass").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter") doLogin($("#loginUser").value, $("#loginPass").value);
+  });
+
+  $("#resetBtn").addEventListener("click", () => {
+    if(!confirm("Reset local demo data (templates + submissions) on this browser?")) return;
+    localStorage.removeItem(LS_KEYS.users);
+    localStorage.removeItem(LS_KEYS.templates);
+    localStorage.removeItem(LS_KEYS.submissions);
+    clearSession();
+    location.reload();
+  });
+
+  $("#logoutBtn").addEventListener("click", () => {
+    clearSession();
+    location.reload();
+  });
+
+  $("#exportBtn").addEventListener("click", exportJSON);
+  $("#refreshBtn").addEventListener("click", ()=>{
+    renderOverview();
+    toast("Refreshed.", "ok");
+  });
+
+  $("#toggleOrgDetails").addEventListener("click", ()=>{
+    state.orgDetails = !state.orgDetails;
+    renderOrg();
+  });
+
+  $$("#nav button").forEach(btn=>{
+    btn.addEventListener("click", ()=> goView(btn.dataset.view));
+  });
+
+  $("#prefillBtn").addEventListener("click", ()=>{
+    $$("#kpiForm input[type='number']").forEach((inp, idx)=>{
+      const v = 3 + (idx%3===0 ? 1 : 0); // 4,3,3 pattern
+      inp.value = clamp(v,1,5);
+    });
+    toast("Prefilled ratings.", "ok");
+    updateDraftScorePreview();
+  });
+
+  $("#saveDraftBtn").addEventListener("click", ()=> saveSubmission("Draft"));
+  $("#submitBtn").addEventListener("click", ()=> saveSubmission("Pending"));
+
+  $("#apprDeptFilter").addEventListener("change", renderApprovals);
+  $("#apprStatusFilter").addEventListener("change", renderApprovals);
+
+  $("#repDept").addEventListener("change", renderReports);
+  $("#repPeriod").addEventListener("change", renderReports);
+  $("#repSearch").addEventListener("input", renderReports);
+  $("#exportCsvBtn").addEventListener("click", exportCSV);
+
+  $("#tplDept").addEventListener("change", renderTemplateTable);
+  $("#addKpiBtn").addEventListener("click", addKPI);
+  $("#resetTplBtn").addEventListener("click", resetTemplateDept);
+  $("#saveTplBtn").addEventListener("click", saveTemplateDept);
+
+  $("#importBtn").addEventListener("click", importJSON);
+  $("#downloadDemoBtn").addEventListener("click", downloadDemoJSON);
+}
+
+/* ---------- Shell render ---------- */
+function renderShell(){
+  // Sidebar: who
+  $("#whoName").textContent = currentName();
+  $("#whoRole").textContent = `${state.currentUser.designation} • ${state.currentUser.role}`;
+  $("#whoDept").textContent = `Dept: ${state.currentUser.dept}`;
+  $("#whoCode").textContent = `Code: ${state.currentUser.code}`;
+  $("#avatar").textContent = currentName().slice(0,1).toUpperCase();
+
+  // Permissions: hide sections
+  $("#navSubmit").classList.toggle("hidden", !isEmployee());
+  $("#navApprovals").classList.toggle("hidden", !(isManager() || isCEO()));
+  $("#navAdmin").classList.toggle("hidden", !isCEO()); // keep admin only for CEO in demo
+  $("#navReports").classList.toggle("hidden", !(isManager() || isCEO()));
+
+  // Overview quick actions will be role-driven
+  renderStatsStrip();
+  renderOverview();
+}
+
+/* ---------- Stats + global badges ---------- */
+function renderStatsStrip(){
+  const subs = visibleSubmissions();
+  const approved = subs.filter(s => s.status === "Approved");
+  const pending = subs.filter(s => s.status === "Pending");
+
+  const overall = approved.length
+    ? (approved.reduce((a,s)=>a+submissionScore(s),0) / approved.length)
+    : 0;
+
+  $("#statOverall").textContent = `${overall.toFixed(1)}%`;
+  const lab = scoreLabel(overall);
+  $("#statOverall").className = `value ${lab.cls}`;
+  $("#statApproved").textContent = String(approved.length);
+  $("#statPending").textContent = String(pending.length);
+
+  // pending badge
+  $("#pendingBadge").textContent = String(pending.length);
+
+  // ring text in overview too
+  $("#ringText").textContent = `${overall.toFixed(1)}%`;
+}
+
+/* ---------- Overview ---------- */
+function renderOverview(){
+  renderStatsStrip();
+  renderDeptBarsAndRing();
+  renderQuickActions();
+}
+
+function renderDeptBarsAndRing(){
+  const subs = visibleSubmissions().filter(s => s.status === "Approved");
+  const depts = visibleDepartments();
+
+  // compute dept averages
+  const deptScores = {};
+  for(const d of depts){
+    const ds = subs.filter(s => s.dept === d);
+    deptScores[d] = ds.length ? ds.reduce((a,s)=>a+submissionScore(s),0)/ds.length : 0;
+  }
+
+  const bars = $("#deptBars");
+  bars.innerHTML = "";
+
+  const entries = Object.entries(deptScores)
+    .sort((a,b)=>b[1]-a[1]);
+
+  for(const [dept, score] of entries){
+    const row = document.createElement("div");
+    row.className = "bar";
+    row.innerHTML = `
+      <div class="name">${safeText(dept)}</div>
+      <div class="track"><div class="fill" style="width:${score.toFixed(1)}%"></div></div>
+      <div class="pct">${score.toFixed(1)}%</div>
+    `;
+    bars.appendChild(row);
+  }
+
+  // overall ring across approved in scope
+  const overall = subs.length ? subs.reduce((a,s)=>a+submissionScore(s),0)/subs.length : 0;
+  $("#ringText").textContent = `${overall.toFixed(1)}%`;
+
+  drawRing($("#overallRing"), overall);
+}
+
+function drawRing(canvas, pct){
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h/2;
+  const r = Math.min(w,h)/2 - 10;
+  ctx.clearRect(0,0,w,h);
+
+  // track
+  ctx.lineWidth = 14;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(37,99,235,.15)";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.stroke();
+
+  // progress
+  const start = -Math.PI/2;
+  const end = start + (Math.PI*2 * (clamp(pct,0,100)/100));
+  const grad = ctx.createLinearGradient(cx-r, cy, cx+r, cy);
+  grad.addColorStop(0, "rgba(56,189,248,.95)");
+  grad.addColorStop(1, "rgba(37,99,235,.95)");
+  ctx.strokeStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, start, end);
+  ctx.stroke();
+
+  // inner text
+  ctx.fillStyle = "rgba(15,23,42,.92)";
+  ctx.font = "900 20px ui-sans-serif,system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${pct.toFixed(0)}%`, cx, cy);
+
+  ctx.fillStyle = "rgba(71,85,105,.92)";
+  ctx.font = "700 11px ui-sans-serif,system-ui";
+  ctx.fillText(scoreLabel(pct).text, cx, cy + 18);
+}
+
+/* ---------- Quick actions ---------- */
+function renderQuickActions(){
+  const box = $("#quickActions");
+  box.innerHTML = "";
+
+  if(isEmployee()){
+    const myPending = state.submissions.filter(s => s.employee === currentName() && s.status === "Pending").length;
+    const myApproved = state.submissions.filter(s => s.employee === currentName() && s.status === "Approved").length;
+    const myRejected = state.submissions.filter(s => s.employee === currentName() && s.status === "Rejected").length;
+
+    box.innerHTML = `
+      <div class="row">
+        <div class="stat" style="min-width:0">
+          <div class="label">Your approved</div>
+          <div class="value ok">${myApproved}</div>
+          <div class="hint">Approved submissions</div>
+        </div>
+        <div class="stat" style="min-width:0">
+          <div class="label">Your pending</div>
+          <div class="value warn">${myPending}</div>
+          <div class="hint">Awaiting manager</div>
+        </div>
+      </div>
+      <div class="stat" style="margin-top:10px">
+        <div class="label">Your rejected</div>
+        <div class="value bad">${myRejected}</div>
+        <div class="hint">Review feedback, resubmit</div>
+      </div>
+      <div class="divider"></div>
+      <button class="btn primary" style="width:100%" onclick="goView('submit')">Submit KPIs now</button>
+    `;
+    $("#quickSub").textContent = "Submit and track your KPI score.";
+    return;
+  }
+
+  if(isManager()){
+    const pending = state.submissions.filter(s => s.dept === state.currentUser.dept && s.status === "Pending").length;
+    const approved = state.submissions.filter(s => s.dept === state.currentUser.dept && s.status === "Approved").length;
+    const overall = departmentAvg(state.currentUser.dept);
+
+    box.innerHTML = `
+      <div class="stat">
+        <div class="label">Dept performance</div>
+        <div class="value ${scoreLabel(overall).cls}">${overall.toFixed(1)}%</div>
+        <div class="hint">${state.currentUser.dept} (approved)</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="stat" style="min-width:0">
+          <div class="label">Pending</div>
+          <div class="value warn">${pending}</div>
+          <div class="hint">Need review</div>
+        </div>
+        <div class="stat" style="min-width:0">
+          <div class="label">Approved</div>
+          <div class="value ok">${approved}</div>
+          <div class="hint">Completed</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <button class="btn primary" style="width:100%" onclick="goView('approvals')">Review approvals</button>
+    `;
+    $("#quickSub").textContent = "Approve team submissions and monitor department score.";
+    return;
+  }
+
+  if(isCEO()){
+    const pending = state.submissions.filter(s => s.status === "Pending").length;
+    const approved = state.submissions.filter(s => s.status === "Approved").length;
+    const overall = companyAvg();
+
+    box.innerHTML = `
+      <div class="stat">
+        <div class="label">Company performance</div>
+        <div class="value ${scoreLabel(overall).cls}">${overall.toFixed(1)}%</div>
+        <div class="hint">Approved submissions only</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="stat" style="min-width:0">
+          <div class="label">Pending</div>
+          <div class="value warn">${pending}</div>
+          <div class="hint">Need review</div>
+        </div>
+        <div class="stat" style="min-width:0">
+          <div class="label">Approved</div>
+          <div class="value ok">${approved}</div>
+          <div class="hint">Completed</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="grid-template-columns: 1fr 1fr; gap:10px;">
+        <button class="btn primary" onclick="goView('approvals')">Approve</button>
+        <button class="btn" onclick="goView('reports')">Reports</button>
+      </div>
+    `;
+    $("#quickSub").textContent = "Review across all departments and export reports.";
+  }
+}
+
+/* ---------- Org chart ---------- */
+function renderOrg(){
+  const tree = $("#orgTree");
+  const users = state.users;
+
+  const ceoName = Object.keys(users).find(n => users[n].role === "CEO") || "CEO";
+  const managers = Object.keys(users).filter(n => users[n].role === "Manager");
+  const byDept = {};
+  for(const m of managers){
+    byDept[users[m].dept] = byDept[users[m].dept] || [];
+    byDept[users[m].dept].push(m);
+  }
+  const employeesByManager = {};
+  for(const [name, u] of Object.entries(users)){
+    if(u.role === "Employee" && u.manager){
+      employeesByManager[u.manager] = employeesByManager[u.manager] || [];
+      employeesByManager[u.manager].push(name);
+    }
+  }
+
+  const detail = (name)=>{
+    const u = users[name];
+    if(!u) return "";
+    if(!state.orgDetails) return "";
+    return `<div class="nmeta">${safeText(u.designation)} • ${safeText(u.dept)} • ${safeText(u.code)}</div>`;
+  };
+
+  // Build
+  tree.innerHTML = `
+    <div class="level">
+      <div class="node">
+        <div class="nname">${safeText(ceoName)}</div>
+        ${detail(ceoName)}
+        <div class="ntag">CEO</div>
+      </div>
+    </div>
+    <div class="connector">│</div>
+    <div class="level">
+      ${managers.map(m => `
+        <div class="node">
+          <div class="nname">${safeText(m)}</div>
+          ${detail(m)}
+          <div class="ntag">${safeText(users[m].dept)} Manager</div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="connector">│</div>
+    <div class="level">
+      ${managers.map(m=>{
+        const emps = (employeesByManager[m] || []).sort();
+        return `
+          <div style="min-width:180px; max-width:240px;">
+            <div class="node" style="width:100%;">
+              <div class="nname">${safeText(users[m].dept)} Team</div>
+              <div class="nmeta">Reports to ${safeText(m)}</div>
+              <div class="ntag">${emps.length} employees</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+              ${emps.map(e => `
+                <div class="node" style="width:100%; border-radius:16px;">
+                  <div class="nname">${safeText(e)}</div>
+                  ${detail(e)}
+                  <div class="ntag">Employee</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* ---------- Submit KPIs ---------- */
+function renderSubmit(){
+  if(!isEmployee()){
+    // guard
+    toast("Only employees can submit KPIs.", "bad");
+    goView("overview");
+    return;
+  }
+
+  // manager list for employee
+  const mgrSel = $("#employeeManager");
+  mgrSel.innerHTML = "";
+  const myMgr = state.currentUser.manager;
+  const mgrs = Object.keys(state.users).filter(n => state.users[n].role === "Manager" && state.users[n].dept === state.currentUser.dept);
+  const list = mgrs.length ? mgrs : (myMgr ? [myMgr] : []);
+  for(const m of list){
+    const opt = document.createElement("option");
+    opt.value = m; opt.textContent = m;
+    mgrSel.appendChild(opt);
+  }
+  if(myMgr) mgrSel.value = myMgr;
+
+  const dept = state.currentUser.dept;
+  $("#tplNamePill").textContent = `Template: ${dept}`;
+
+  renderKPIForm(dept);
+  renderMySubmissionsTable();
+  $("#submitStatus").textContent = "";
+  $("#submitStatus").className = "msg";
+}
+
+function renderKPIForm(dept){
+  const tpl = state.templates[dept] || [];
+  const form = $("#kpiForm");
+  form.innerHTML = "";
+
+  if(!tpl.length){
+    form.innerHTML = `<div class="note">No KPI template found for <b>${safeText(dept)}</b>. Ask the CEO to add one in Admin.</div>`;
+    return;
+  }
+
+  // total weight
+  const totalW = tpl.reduce((a,k)=>a+Number(k.weight||0),0);
+  const warn = totalW !== 100;
+
+  const header = document.createElement("div");
+  header.className = "note";
+  header.style.borderLeftColor = warn ? "rgba(245,158,11,.6)" : "rgba(34,197,94,.6)";
+  header.style.background = warn ? "rgba(245,158,11,.10)" : "rgba(34,197,94,.10)";
+  header.innerHTML = warn
+    ? `Template weight total is <b>${totalW}%</b>. Scores will be normalized, but ideally keep it at <b>100%</b>.`
+    : `Template weight total is <b>100%</b>.`;
+
+  form.appendChild(header);
+
+  tpl.forEach((kpi, idx)=>{
+    const block = document.createElement("div");
+    block.style.marginTop = "12px";
+    block.innerHTML = `
+      <div class="card" style="box-shadow:none; border-radius:16px; background:rgba(37,99,235,.02);">
+        <div class="bd" style="padding:14px;">
+          <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+            <div style="min-width:0;">
+              <div style="font-weight:900; font-size:13px;">${idx+1}. ${safeText(kpi.name)}</div>
+              <div style="color:var(--muted); font-size:12px; margin-top:4px; line-height:1.45;">${safeText(kpi.note||"")}</div>
+            </div>
+            <span class="pill">${Number(kpi.weight||0)}%</span>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div>
+              <label>Rating (1–5)</label>
+              <input type="number" min="1" max="5" step="1" value="3" data-kpi="${kpi.id}" class="kpiRating"/>
+            </div>
+            <div>
+              <label>Evidence / metric (optional)</label>
+              <input type="text" placeholder="Example: +12% MQL→SQL, 4 webinars, $80k influenced…" data-evi="${kpi.id}" class="kpiEvidence"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    form.appendChild(block);
+  });
+
+  // live preview
+  const preview = document.createElement("div");
+  preview.className = "note";
+  preview.style.marginTop = "12px";
+  preview.innerHTML = `Draft score preview: <b id="draftScore">—</b>`;
+  form.appendChild(preview);
+
+  // listeners
+  $$(".kpiRating").forEach(inp => inp.addEventListener("input", updateDraftScorePreview));
+  updateDraftScorePreview();
+}
+
+function draftFromForm(){
+  const dept = state.currentUser.dept;
+  const period = $("#period").value;
+  const manager = $("#employeeManager").value || state.currentUser.manager || null;
+  const notes = $("#employeeNotes").value || "";
+  const items = $$(".kpiRating").map(inp=>{
+    const kpiId = inp.dataset.kpi;
+    const rating = clamp(Number(inp.value||3), 1, 5);
+    const evidence = ($(`.kpiEvidence[data-evi="${kpiId}"]`)?.value || "").trim();
+    return { kpiId, rating, evidence };
+  });
+
+  const sub = {
+    id: uid(),
+    employee: currentName(),
+    dept,
+    period,
+    manager,
+    items,
+    notes,
+    status: "Draft",
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    submittedAt: null,
+    approvedAt: null,
+    approvedBy: null,
+    reviewNote: ""
+  };
+  sub.score = submissionScore(sub);
+  return sub;
+}
+
+function updateDraftScorePreview(){
+  const tmp = draftFromForm();
+  $("#draftScore").textContent = `${tmp.score.toFixed(1)}% (${scoreLabel(tmp.score).text})`;
+}
+
+function saveSubmission(status){
+  const dept = state.currentUser.dept;
+  const tpl = state.templates[dept] || [];
+  if(!tpl.length){
+    toast("No KPI template for your department.", "bad");
+    return;
+  }
+
+  // validate weights (warn only)
+  const totalW = tpl.reduce((a,k)=>a+Number(k.weight||0),0);
+  if(totalW <= 0){
+    toast("Template weights are invalid.", "bad");
+    return;
+  }
+
+  const sub = draftFromForm();
+  sub.status = status;
+  sub.updatedAt = nowISO();
+  if(status === "Pending") sub.submittedAt = nowISO();
+
+  // replace existing same period draft/pending? We'll allow multiple, but easiest UX is replace
+  const existingIdx = state.submissions.findIndex(s => s.employee === sub.employee && s.period === sub.period && (s.status === "Draft" || s.status === "Pending"));
+  if(existingIdx >= 0){
+    sub.id = state.submissions[existingIdx].id; // keep stable id
+    sub.createdAt = state.submissions[existingIdx].createdAt;
+    state.submissions[existingIdx] = sub;
+  }else{
+    state.submissions.push(sub);
+  }
+
+  saveAll();
+  renderStatsStrip();
+  renderMySubmissionsTable();
+  if(status === "Draft") {
+    setStatus("Draft saved.", "ok");
+    toast("Draft saved.", "ok");
+  } else {
+    setStatus("Submitted for approval.", "ok");
+    toast("Submitted.", "ok");
+  }
+
+  // update badges
+  renderStatsStrip();
+}
+
+function setStatus(text, kind){
+  const el = $("#submitStatus");
+  el.textContent = text;
+  el.className = "msg " + (kind === "ok" ? "ok" : kind === "bad" ? "bad" : "");
+}
+
+function renderMySubmissionsTable(){
+  const body = $("#mySubsBody");
+  body.innerHTML = "";
+
+  const mine = state.submissions
+    .filter(s => s.employee === currentName())
+    .sort((a,b)=> (b.updatedAt||"").localeCompare(a.updatedAt||""));
+
+  if(!mine.length){
+    body.innerHTML = `<tr><td colspan="5" style="color:rgba(148,163,184,.95);">No submissions yet.</td></tr>`;
+    return;
+  }
+
+  for(const s of mine){
+    const pill = statusPill(s.status);
+    body.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td>${safeText(s.period)}</td>
+        <td>${pill}</td>
+        <td>${Number(s.score||0).toFixed(1)}%</td>
+        <td>${fmtDate(s.updatedAt)}</td>
+        <td><button class="btn" style="padding:8px 10px; border-radius:12px;" data-open="${s.id}">Open</button></td>
+      </tr>
+    `);
+  }
+
+  // open action loads into form (draft/pending only)
+  body.querySelectorAll("button[data-open]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.dataset.open;
+      const sub = state.submissions.find(x=>x.id===id);
+      if(!sub) return;
+
+      // load into form
+      $("#period").value = sub.period;
+      if(sub.manager) $("#employeeManager").value = sub.manager;
+      $("#employeeNotes").value = sub.notes || "";
+
+      // set ratings
+      for(const item of (sub.items||[])){
+        const r = $(`.kpiRating[data-kpi="${item.kpiId}"]`);
+        if(r) r.value = clamp(Number(item.rating||3),1,5);
+        const e = $(`.kpiEvidence[data-evi="${item.kpiId}"]`);
+        if(e) e.value = item.evidence || "";
+      }
+      updateDraftScorePreview();
+
+      toast(`Loaded ${sub.status} (${sub.period}).`, "ok");
+    });
+  });
+}
+
+function statusPill(status){
+  if(status==="Approved") return `<span class="pill" style="border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.12)">Approved</span>`;
+  if(status==="Pending") return `<span class="pill" style="border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.12)">Pending</span>`;
+  if(status==="Rejected") return `<span class="pill" style="border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10)">Rejected</span>`;
+  return `<span class="pill">Draft</span>`;
+}
+
+
+/* ---------- Attendance ---------- */
+function todayYMD(){
+  const d = new Date();
+  const pad = (n)=> String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function timeHM(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  const pad = (n)=> String(n).padStart(2,'0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function minsToHM(mins){
+  if(!mins || mins <= 0) return "—";
+  const h = Math.floor(mins/60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2,'0')}m`;
+}
+function attendanceScope(){
+  if(isCEO()) return state.attendance;
+  if(isManager()) return state.attendance.filter(a => a.dept === state.currentUser.dept);
+  if(isEmployee()) return state.attendance.filter(a => a.employee === currentName());
+  return [];
+}
+function findTodayRecordFor(name){
+  const ymd = todayYMD();
+  return state.attendance.find(a => a.employee === name && a.date === ymd) || null;
+}
+function punchIn(){
+  const name = currentName();
+  const dept = state.currentUser.dept === "All" ? (state.users[name]?.dept || "All") : state.currentUser.dept;
+  const ymd = todayYMD();
+  let rec = state.attendance.find(a => a.employee === name && a.date === ymd);
+  if(rec && rec.in){
+    toast("Already punched in for today.", "bad");
+    return;
+  }
+  if(!rec){
+    rec = { id: uid(), employee: name, dept, date: ymd, in: null, out: null, totalMins: 0, note: "", updatedAt: nowISO() };
+    state.attendance.push(rec);
+  }
+  rec.in = nowISO();
+  rec.out = null;
+  rec.totalMins = 0;
+  rec.updatedAt = nowISO();
+  saveAll();
+  toast("Punch in recorded.", "ok");
+  renderAttendance();
+}
+function punchOut(){
+  const name = currentName();
+  const ymd = todayYMD();
+  const rec = state.attendance.find(a => a.employee === name && a.date === ymd);
+  if(!rec || !rec.in){
+    toast("Please punch in first.", "bad");
+    return;
+  }
+  if(rec.out){
+    toast("Already punched out for today.", "bad");
+    return;
+  }
+  rec.out = nowISO();
+  const mins = Math.max(0, Math.round((new Date(rec.out) - new Date(rec.in)) / 60000));
+  rec.totalMins = mins;
+  rec.updatedAt = nowISO();
+  saveAll();
+  toast("Punch out recorded.", "ok");
+  renderAttendance();
+}
+function saveAttendanceNote(id){
+  const note = ($("#attNote")?.value || "").trim();
+  const idx = state.attendance.findIndex(a => a.id === id);
+  if(idx < 0) return;
+  state.attendance[idx].note = note;
+  state.attendance[idx].updatedAt = nowISO();
+  saveAll();
+  toast("Note saved.", "ok");
+  renderAttendance();
+}
+
+function renderAttendance(){
+  $("#attTodayPill").textContent = `Today: ${todayYMD()}`;
+
+  const left = $("#attLeft");
+  const actions = $("#attActions");
+  left.innerHTML = "";
+  actions.innerHTML = "";
+
+  const name = currentName();
+  const rec = findTodayRecordFor(name);
+
+  const status = (!rec || (!rec.in && !rec.out)) ? "Not started" : (rec.in && !rec.out) ? "Working" : "Completed";
+  const subText = isEmployee()
+    ? "Punch in/out and add a short note for today."
+    : "Punch in/out for yourself and review logs based on your role scope.";
+  $("#attSub").textContent = subText;
+
+  left.innerHTML = `
+    <div class="row">
+      <div class="stat" style="min-width:0">
+        <div class="label">Status</div>
+        <div class="value">${safeText(status)}</div>
+        <div class="hint">For ${safeText(name)}</div>
+      </div>
+      <div class="stat" style="min-width:0">
+        <div class="label">Punch in</div>
+        <div class="value">${timeHM(rec?.in)}</div>
+        <div class="hint">${rec?.in ? "Recorded" : "—"}</div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <div class="stat" style="min-width:0">
+        <div class="label">Punch out</div>
+        <div class="value">${timeHM(rec?.out)}</div>
+        <div class="hint">${rec?.out ? "Recorded" : "—"}</div>
+      </div>
+      <div class="stat" style="min-width:0">
+        <div class="label">Total</div>
+        <div class="value">${minsToHM(rec?.totalMins)}</div>
+        <div class="hint">Work duration</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <label>Today note (optional)</label>
+    <textarea id="attNote" placeholder="Example: Worked on KPI submission, campaign planning, client calls…">${safeText(rec?.note || "")}</textarea>
+    <div class="help">Note is saved against today's attendance record.</div>
+  `;
+
+  const canPunchIn = !rec || !rec.in;
+  const canPunchOut = !!(rec?.in && !rec?.out);
+
+  actions.innerHTML = `
+    <button class="btn ${canPunchIn ? "primary" : ""}" id="punchInBtn" ${canPunchIn ? "" : "disabled"}>${canPunchIn ? "Punch in" : "Punched in"}</button>
+    <button class="btn ${canPunchOut ? "primary" : ""}" id="punchOutBtn" ${canPunchOut ? "" : "disabled"}>${canPunchOut ? "Punch out" : "Punched out"}</button>
+    <button class="btn" id="saveAttNoteBtn" ${rec ? "" : "disabled"}>Save note</button>
+  `;
+
+  $("#punchInBtn").addEventListener("click", punchIn);
+  $("#punchOutBtn").addEventListener("click", punchOut);
+  $("#saveAttNoteBtn").addEventListener("click", ()=> rec && saveAttendanceNote(rec.id));
+
+  renderAttendanceLogs();
+}
+
+function renderAttendanceLogs(){
+  const filters = $("#attFilters");
+  const tbody = $("#attBody");
+  filters.innerHTML = "";
+  tbody.innerHTML = "";
+
+  const ymd = todayYMD();
+  const deptOptions = isCEO()
+    ? ["All", ...Object.keys(state.templates)]
+    : ["All", state.currentUser.dept];
+
+  filters.innerHTML = `
+    <div>
+      <label>Department</label>
+      <select id="attDeptFilter">${deptOptions.map(d=>`<option value="${safeText(d)}">${safeText(d)}</option>`).join("")}</select>
+    </div>
+    <div>
+      <label>Date (from)</label>
+      <input id="attFrom" type="text" placeholder="YYYY-MM-DD" value="${safeText(ymd)}"/>
+    </div>
+    <div>
+      <label>Employee search</label>
+      <input id="attSearch" type="text" placeholder="Type a name…"/>
+    </div>
+  `;
+
+  const deptSel = $("#attDeptFilter");
+  if(!isCEO()) deptSel.value = state.currentUser.dept;
+
+  const apply = ()=>{
+    const dept = deptSel.value;
+    const from = ($("#attFrom").value || "").trim();
+    const q = ($("#attSearch").value || "").toLowerCase().trim();
+
+    let rows = attendanceScope();
+
+    if(dept !== "All") rows = rows.filter(r => r.dept === dept);
+    if(from) rows = rows.filter(r => (r.date || "") >= from);
+    if(q) rows = rows.filter(r => (r.employee||"").toLowerCase().includes(q));
+
+    rows = rows.sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+
+    if(!rows.length){
+      tbody.innerHTML = `<tr><td colspan="7" style="color:rgba(71,85,105,.92);">No attendance records found.</td></tr>`;
+      return;
+    }
+
+    for(const r of rows){
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr>
+          <td>${safeText(r.date)}</td>
+          <td>${safeText(r.employee)}</td>
+          <td>${safeText(r.dept)}</td>
+          <td>${timeHM(r.in)}</td>
+          <td>${timeHM(r.out)}</td>
+          <td>${minsToHM(r.totalMins)}</td>
+          <td><button class="btn" style="padding:8px 10px; border-radius:12px;" data-attopen="${safeText(r.id)}">View</button></td>
+        </tr>
+      `);
+    }
+
+    tbody.querySelectorAll("button[data-attopen]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = btn.dataset.attopen;
+        const rec = state.attendance.find(x=>x.id===id);
+        if(!rec) return;
+        const msg = `${rec.employee} • ${rec.date}\nIn: ${timeHM(rec.in)}  Out: ${timeHM(rec.out)}  Total: ${minsToHM(rec.totalMins)}\nNote: ${rec.note || "—"}`;
+        alert(msg);
+      });
+    });
+  };
+
+  $("#attDeptFilter").addEventListener("change", apply);
+  $("#attFrom").addEventListener("input", apply);
+  $("#attSearch").addEventListener("input", apply);
+
+  apply();
+}
+
+function exportAttendanceCSV(){
+  const rows = attendanceScope().slice().sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+  const header = ["Date","Employee","Dept","Punch In","Punch Out","Total Minutes","Note"];
+  const lines = [header.join(",")];
+  for(const r of rows){
+    lines.push([
+      csvSafe(r.date||""),
+      csvSafe(r.employee||""),
+      csvSafe(r.dept||""),
+      csvSafe(r.in||""),
+      csvSafe(r.out||""),
+      String(r.totalMins||0),
+      csvSafe(r.note||"")
+    ].join(","));
+  }
+  downloadFile("attendance_report.csv", lines.join("\n"), "text/csv");
+  toast("Exported attendance CSV.", "ok");
+}
+
+/* ---------- Approvals ---------- */
+function renderApprovals(){
+  if(!(isManager() || isCEO())){
+    toast("Approvals are only for managers/CEO.", "bad");
+    goView("overview");
+    return;
+  }
+
+  // filters
+  const deptSel = $("#apprDeptFilter");
+  const scopeDepts = isCEO() ? Object.keys(state.templates) : [state.currentUser.dept];
+  deptSel.innerHTML = "";
+  deptSel.insertAdjacentHTML("beforeend", `<option value="All">All</option>`);
+  for(const d of scopeDepts){
+    deptSel.insertAdjacentHTML("beforeend", `<option value="${safeText(d)}">${safeText(d)}</option>`);
+  }
+  if(!deptSel.value) deptSel.value = "All";
+
+  const deptFilter = deptSel.value;
+  const statusFilter = $("#apprStatusFilter").value;
+
+  let subs = visibleSubmissions();
+  if(deptFilter !== "All") subs = subs.filter(s => s.dept === deptFilter);
+  if(statusFilter !== "All") subs = subs.filter(s => s.status === statusFilter);
+
+  subs = subs.sort((a,b)=> (b.submittedAt||b.updatedAt||"").localeCompare(a.submittedAt||a.updatedAt||""));
+
+  const body = $("#approvalsBody");
+  body.innerHTML = "";
+
+  if(!subs.length){
+    body.innerHTML = `<tr><td colspan="7" style="color:rgba(148,163,184,.95);">No matching submissions.</td></tr>`;
+    $("#approvalDetails").innerHTML = `<div class="help">No submission selected.</div>`;
+    return;
+  }
+
+  for(const s of subs){
+    const canAct = canApprove(s);
+    body.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td>${safeText(s.employee)}</td>
+        <td>${safeText(s.dept)}</td>
+        <td>${safeText(s.period)}</td>
+        <td>${statusPill(s.status)}</td>
+        <td>${Number(s.score||0).toFixed(1)}%</td>
+        <td>${fmtDate(s.submittedAt || s.updatedAt)}</td>
+        <td style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn" style="padding:8px 10px; border-radius:12px;" data-view="${s.id}">View</button>
+          ${canAct ? `<button class="btn primary" style="padding:8px 10px; border-radius:12px;" data-approve="${s.id}">Approve</button>
+                     <button class="btn danger" style="padding:8px 10px; border-radius:12px;" data-reject="${s.id}">Reject</button>`
+                   : `<span class="pill">Read-only</span>`}
+        </td>
+      </tr>
+    `);
+  }
+
+  body.querySelectorAll("button[data-view]").forEach(b => b.addEventListener("click", ()=>{
+    state.selectedApprovalId = b.dataset.view;
+    renderApprovalDetails();
+  }));
+
+  body.querySelectorAll("button[data-approve]").forEach(b => b.addEventListener("click", ()=>{
+    approveSubmission(b.dataset.approve);
+  }));
+  body.querySelectorAll("button[data-reject]").forEach(b => b.addEventListener("click", ()=>{
+    rejectSubmission(b.dataset.reject);
+  }));
+
+  renderApprovalDetails();
+  renderStatsStrip();
+}
+
+function canApprove(sub){
+  if(sub.status !== "Pending") return false;
+  if(isCEO()) return true;
+  if(isManager()) return sub.dept === state.currentUser.dept;
+  return false;
+}
+
+function renderApprovalDetails(){
+  const id = state.selectedApprovalId;
+  const box = $("#approvalDetails");
+  const s = state.submissions.find(x=>x.id===id);
+  if(!s){
+    box.innerHTML = `<div class="help">No submission selected.</div>`;
+    return;
+  }
+
+  const tpl = state.templates[s.dept] || [];
+  const map = new Map((s.items||[]).map(i => [i.kpiId, i]));
+
+  box.innerHTML = `
+    <div class="row">
+      <div class="stat" style="min-width:0">
+        <div class="label">Employee</div>
+        <div class="value">${safeText(s.employee)}</div>
+        <div class="hint">${safeText(s.dept)} • ${safeText(s.period)}</div>
+      </div>
+      <div class="stat" style="min-width:0">
+        <div class="label">Score</div>
+        <div class="value ${scoreLabel(s.score||0).cls}">${Number(s.score||0).toFixed(1)}%</div>
+        <div class="hint">${scoreLabel(s.score||0).text}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>KPI</th>
+            <th>Weight</th>
+            <th>Rating</th>
+            <th>Evidence</th>
+            <th>Weighted %</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tpl.map((k, idx)=>{
+            const it = map.get(k.id);
+            const r = it ? Number(it.rating||0) : 0;
+            const pct = it ? ratingToPct(r) : 0;
+            const weighted = (pct * Number(k.weight||0)) / 100;
+            return `
+              <tr>
+                <td>${idx+1}</td>
+                <td>${safeText(k.name)}</td>
+                <td>${Number(k.weight||0)}%</td>
+                <td>${r || "—"}</td>
+                <td>${safeText(it?.evidence || "")}</td>
+                <td>${weighted.toFixed(1)}%</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <div>
+        <label>Employee notes</label>
+        <div class="note" style="margin-top:0">${safeText(s.notes||"—")}</div>
+      </div>
+      <div>
+        <label>Reviewer note (optional)</label>
+        <textarea id="reviewNote" placeholder="Short feedback…">${safeText(s.reviewNote||"")}</textarea>
+      </div>
+    </div>
+
+    <div class="help" style="margin-top:10px;">
+      Created: <b>${fmtDate(s.createdAt)}</b> • Updated: <b>${fmtDate(s.updatedAt)}</b>
+      ${s.approvedAt ? ` • Approved: <b>${fmtDate(s.approvedAt)}</b> by <b>${safeText(s.approvedBy)}</b>` : ""}
+    </div>
+  `;
+}
+
+function approveSubmission(id){
+  const idx = state.submissions.findIndex(s=>s.id===id);
+  if(idx < 0) return;
+  const s = state.submissions[idx];
+  if(!canApprove(s)) return;
+
+  const note = ($("#reviewNote")?.value || "").trim();
+  s.status = "Approved";
+  s.approvedAt = nowISO();
+  s.approvedBy = currentName();
+  s.reviewNote = note;
+  s.updatedAt = nowISO();
+  state.submissions[idx] = s;
+
+  saveAll();
+  toast("Approved.", "ok");
+  renderApprovals();
+  renderOverview();
+}
+
+function rejectSubmission(id){
+  const idx = state.submissions.findIndex(s=>s.id===id);
+  if(idx < 0) return;
+  const s = state.submissions[idx];
+  if(!canApprove(s)) return;
+
+  const note = ($("#reviewNote")?.value || "").trim();
+  s.status = "Rejected";
+  s.approvedAt = nowISO();
+  s.approvedBy = currentName();
+  s.reviewNote = note || "Rejected. Please revise and resubmit.";
+  s.updatedAt = nowISO();
+  state.submissions[idx] = s;
+
+  saveAll();
+  toast("Rejected.", "bad");
+  renderApprovals();
+  renderOverview();
+}
+
+/* ---------- Reports ---------- */
+function renderReports(){
+  if(!(isManager() || isCEO())){
+    toast("Reports are for managers/CEO.", "bad");
+    goView("overview");
+    return;
+  }
+
+  // dept dropdown
+  const deptSel = $("#repDept");
+  deptSel.innerHTML = "";
+  deptSel.insertAdjacentHTML("beforeend", `<option value="All">All</option>`);
+  const scopeDepts = isCEO() ? Object.keys(state.templates) : [state.currentUser.dept];
+  for(const d of scopeDepts){
+    deptSel.insertAdjacentHTML("beforeend", `<option value="${safeText(d)}">${safeText(d)}</option>`);
+  }
+  if(!deptSel.value) deptSel.value = "All";
+
+  const dept = deptSel.value;
+  const period = $("#repPeriod").value;
+  const q = ($("#repSearch").value || "").toLowerCase().trim();
+
+  let rows = visibleSubmissions().filter(s => s.status === "Approved");
+
+  if(dept !== "All") rows = rows.filter(s => s.dept === dept);
+  if(period !== "All") rows = rows.filter(s => s.period === period);
+  if(q) rows = rows.filter(s => s.employee.toLowerCase().includes(q));
+
+  rows = rows.sort((a,b)=> (b.approvedAt||"").localeCompare(a.approvedAt||""));
+
+  const tbody = $("#reportsBody");
+  tbody.innerHTML = "";
+
+  if(!rows.length){
+    tbody.innerHTML = `<tr><td colspan="6" style="color:rgba(148,163,184,.95);">No approved submissions for this filter.</td></tr>`;
+  } else {
+    for(const s of rows){
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr>
+          <td>${safeText(s.employee)}</td>
+          <td>${safeText(s.dept)}</td>
+          <td>${safeText(s.period)}</td>
+          <td>${Number(s.score||0).toFixed(1)}%</td>
+          <td>${safeText(s.approvedBy || "—")}</td>
+          <td>${fmtDate(s.approvedAt)}</td>
+        </tr>
+      `);
+    }
+  }
+
+  renderInsights(rows);
+}
+
+function renderInsights(rows){
+  const box = $("#insightsBox");
+  if(!rows.length){
+    box.innerHTML = `<div class="help">No insights yet. Approve at least one submission.</div>`;
+    return;
+  }
+  const top = [...rows].sort((a,b)=> (b.score||0)-(a.score||0)).slice(0,5);
+  const low = [...rows].sort((a,b)=> (a.score||0)-(b.score||0)).slice(0,5);
+
+  const avg = rows.reduce((a,s)=>a+(s.score||0),0)/rows.length;
+  const byDept = {};
+  for(const s of rows){
+    byDept[s.dept] = byDept[s.dept] || [];
+    byDept[s.dept].push(s.score||0);
+  }
+  const deptRank = Object.entries(byDept).map(([d, arr])=> [d, arr.reduce((a,b)=>a+b,0)/arr.length]).sort((a,b)=>b[1]-a[1]);
+
+  box.innerHTML = `
+    <div class="stat">
+      <div class="label">Average score</div>
+      <div class="value ${scoreLabel(avg).cls}">${avg.toFixed(1)}%</div>
+      <div class="hint">${scoreLabel(avg).text}</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="help"><b>Top performers</b></div>
+    <div class="table-wrap" style="margin-top:8px;">
+      <table>
+        <thead><tr><th>Employee</th><th>Dept</th><th>Score</th></tr></thead>
+        <tbody>
+          ${top.map(s=>`<tr><td>${safeText(s.employee)}</td><td>${safeText(s.dept)}</td><td>${Number(s.score||0).toFixed(1)}%</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="help"><b>Needs attention</b></div>
+    <div class="table-wrap" style="margin-top:8px;">
+      <table>
+        <thead><tr><th>Employee</th><th>Dept</th><th>Score</th></tr></thead>
+        <tbody>
+          ${low.map(s=>`<tr><td>${safeText(s.employee)}</td><td>${safeText(s.dept)}</td><td>${Number(s.score||0).toFixed(1)}%</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="help"><b>Department ranking</b></div>
+    <div class="table-wrap" style="margin-top:8px;">
+      <table>
+        <thead><tr><th>Dept</th><th>Avg</th></tr></thead>
+        <tbody>
+          ${deptRank.map(([d,a])=>`<tr><td>${safeText(d)}</td><td>${a.toFixed(1)}%</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- Admin ---------- */
+function renderAdmin(){
+  if(!isCEO()){
+    toast("Admin is only for CEO in this demo.", "bad");
+    goView("overview");
+    return;
+  }
+  // dept dropdown
+  const deptSel = $("#tplDept");
+  deptSel.innerHTML = "";
+  for(const d of Object.keys(state.templates)){
+    deptSel.insertAdjacentHTML("beforeend", `<option value="${safeText(d)}">${safeText(d)}</option>`);
+  }
+  if(!deptSel.value) deptSel.value = Object.keys(state.templates)[0] || "Marketing";
+
+  // set the other dept dropdown in templates panel
+  const tplDept = $("#tplDept").value;
+  $("#tplDept").value = tplDept;
+
+  // also update template editor dept selector
+  const tplDept2 = $("#tplDept").value;
+  $("#tplDept").value = tplDept2;
+
+  // Another selector in template panel itself
+  const sel = $("#tplDept");
+  if(!sel.value && Object.keys(state.templates).length) sel.value = Object.keys(state.templates)[0];
+
+  // separate selector for template editor within same panel
+  const tplDeptSelect = $("#tplDept");
+  tplDeptSelect.value = tplDeptSelect.value || "Marketing";
+
+  // Dept selector used by renderTemplateTable is tplDept in DOM id tplDept (same)
+  renderTemplateTable();
+
+  // users table
+  const ub = $("#usersBody");
+  ub.innerHTML = "";
+  for(const [name, u] of Object.entries(state.users)){
+    ub.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td>${safeText(name)}</td>
+        <td>${safeText(u.role)}</td>
+        <td>${safeText(u.dept)}</td>
+        <td>${safeText(u.code)}</td>
+        <td>${safeText(u.password)}</td>
+      </tr>
+    `);
+  }
+
+  // templates list dropdown for second panel (tplDept select already)
+  const tplDeptSel = $("#tplDept");
+  if(!tplDeptSel.value) tplDeptSel.value = "Marketing";
+
+  // also fill template dept selector (tplDept in DOM already)
+  // nothing else
+}
+
+function renderTemplateTable(){
+  const dept = $("#tplDept").value;
+  const tpl = state.templates[dept] || [];
+  const body = $("#tplBody");
+  body.innerHTML = "";
+
+  tpl.forEach((k, idx)=>{
+    body.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td>${idx+1}</td>
+        <td><input type="text" value="${safeText(k.name)}" data-f="name" data-id="${k.id}"/></td>
+        <td><input type="number" min="0" max="100" step="1" value="${Number(k.weight||0)}" data-f="weight" data-id="${k.id}"/></td>
+        <td><input type="text" value="${safeText(k.note||"")}" data-f="note" data-id="${k.id}"/></td>
+        <td style="text-align:right;"><button class="btn danger" style="padding:8px 10px; border-radius:12px;" data-del="${k.id}">Delete</button></td>
+      </tr>
+    `);
+  });
+
+  body.querySelectorAll("button[data-del]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.dataset.del;
+      state.templates[dept] = (state.templates[dept]||[]).filter(k=>k.id!==id);
+      saveAll();
+      renderTemplateTable();
+      toast("KPI removed.", "ok");
+    });
+  });
+
+  const total = (state.templates[dept]||[]).reduce((a,k)=>a+Number(k.weight||0),0);
+  const ok = total === 100;
+  $("#tplTotalHelp").innerHTML = ok
+    ? `<span class="pill" style="border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.12)">Total weight: ${total}%</span>`
+    : `<span class="pill" style="border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.12)">Total weight: ${total}% (aim for 100%)</span>`;
+}
+
+function addKPI(){
+  const dept = $("#tplDept").value;
+  state.templates[dept] = state.templates[dept] || [];
+  state.templates[dept].push({
+    id: uid(),
+    name: "New KPI",
+    weight: 10,
+    note: "Add target / measurement."
+  });
+  saveAll();
+  renderTemplateTable();
+}
+
+function resetTemplateDept(){
+  const dept = $("#tplDept").value;
+  if(!confirm(`Reset ${dept} template to default?`)) return;
+  state.templates[dept] = structuredClone(DEFAULT_TEMPLATES[dept] || []);
+  saveAll();
+  renderTemplateTable();
+  toast("Template reset.", "ok");
+}
+
+function saveTemplateDept(){
+  const dept = $("#tplDept").value;
+  const rows = Array.from($("#tplBody").querySelectorAll("tr"));
+  const tpl = (state.templates[dept] || []).map(k => ({...k}));
+
+  for(const row of rows){
+    const inputs = Array.from(row.querySelectorAll("input"));
+    for(const inp of inputs){
+      const id = inp.dataset.id;
+      const f = inp.dataset.f;
+      const item = tpl.find(x=>x.id===id);
+      if(!item) continue;
+      if(f === "weight") item.weight = clamp(Number(inp.value||0), 0, 100);
+      if(f === "name") item.name = inp.value.trim() || "KPI";
+      if(f === "note") item.note = inp.value.trim();
+    }
+  }
+
+  state.templates[dept] = tpl;
+  saveAll();
+  renderTemplateTable();
+  toast("Template saved.", "ok");
+}
+
+/* ---------- CSV + JSON export/import ---------- */
+function exportJSON(){
+  const payload = {
+    exportedAt: nowISO(),
+    users: state.users,
+    templates: state.templates,
+    submissions: state.submissions
+  };
+  downloadFile("kpi_export.json", JSON.stringify(payload, null, 2), "application/json");
+  toast("Exported JSON.", "ok");
+}
+
+function downloadDemoJSON(){
+  const payload = {
+    exportedAt: nowISO(),
+    users: structuredClone(DEMO_USERS),
+    templates: structuredClone(DEFAULT_TEMPLATES),
+    submissions: []
+  };
+  downloadFile("kpi_demo.json", JSON.stringify(payload, null, 2), "application/json");
+  toast("Downloaded demo JSON.", "ok");
+}
+
+function importJSON(){
+  const f = $("#importFile").files?.[0];
+  if(!f){ toast("Choose a JSON file first.", "bad"); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const obj = JSON.parse(reader.result);
+      if(!obj || !obj.users || !obj.templates || !obj.submissions) throw new Error("Invalid format");
+      state.users = obj.users;
+      state.templates = obj.templates;
+      state.submissions = obj.submissions;
+      hydrateUserNamesIntoRecords();
+      saveAll();
+      fillLoginUsers();
+      toast("Imported data.", "ok");
+      renderShell();
+      goView("overview");
+    }catch(e){
+      toast("Import failed: invalid JSON format.", "bad");
+    }
+  };
+  reader.readAsText(f);
+}
+
+function exportCSV(){
+  const dept = $("#repDept").value;
+  const period = $("#repPeriod").value;
+  const q = ($("#repSearch").value || "").toLowerCase().trim();
+
+  let rows = visibleSubmissions().filter(s => s.status === "Approved");
+  if(dept !== "All") rows = rows.filter(s => s.dept === dept);
+  if(period !== "All") rows = rows.filter(s => s.period === period);
+  if(q) rows = rows.filter(s => s.employee.toLowerCase().includes(q));
+
+  const header = ["Employee","Dept","Period","Score","Approved By","Approved At"];
+  const lines = [header.join(",")];
+  for(const s of rows){
+    const line = [
+      csvSafe(s.employee),
+      csvSafe(s.dept),
+      csvSafe(s.period),
+      Number(s.score||0).toFixed(1),
+      csvSafe(s.approvedBy||""),
+      csvSafe(s.approvedAt||"")
+    ].join(",");
+    lines.push(line);
+  }
+  downloadFile("kpi_report.csv", lines.join("\n"), "text/csv");
+  toast("Exported CSV.", "ok");
+}
+
+function csvSafe(v){
+  const s = String(v ?? "");
+  if(/[,"\n]/.test(s)) return `"${s.replace(/"/g,'""')}"`;
+  return s;
+}
+
+function downloadFile(name, content, type){
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- Aggregations ---------- */
+function departmentAvg(dept){
+  const subs = state.submissions.filter(s => s.status==="Approved" && s.dept===dept);
+  return subs.length ? subs.reduce((a,s)=>a+(s.score||0),0)/subs.length : 0;
+}
+function companyAvg(){
+  const subs = state.submissions.filter(s => s.status==="Approved");
+  return subs.length ? subs.reduce((a,s)=>a+(s.score||0),0)/subs.length : 0;
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function toast(text, kind){
+  clearTimeout(toastTimer);
+  let el = document.getElementById("toast");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "toast";
+    el.style.position = "fixed";
+    el.style.left = "50%";
+    el.style.bottom = "18px";
+    el.style.transform = "translateX(-50%)";
+    el.style.padding = "10px 12px";
+    el.style.borderRadius = "14px";
+    el.style.border = "1px solid rgba(37,99,235,.20)";
+    el.style.background = "rgba(255,255,255,.95)";
+    el.style.backdropFilter = "blur(10px)";
+    el.style.boxShadow = "0 18px 60px rgba(2,6,23,.12)";
+    el.style.fontSize = "12px";
+    el.style.zIndex = "9999";
+    document.body.appendChild(el);
+  }
+  el.style.color = kind==="bad" ? "#fecaca" : kind==="ok" ? "#bbf7d0" : "rgba(229,231,235,.92)";
+  el.textContent = text;
+  el.style.opacity = "1";
+  toastTimer = setTimeout(()=>{ el.style.opacity="0"; }, 1800);
+}
+
+/* ---------- Boot ---------- */
+init();
+</script>
+</body>
+</html>
